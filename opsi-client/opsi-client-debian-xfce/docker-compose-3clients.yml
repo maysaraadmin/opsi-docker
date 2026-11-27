@@ -1,0 +1,47 @@
+# Three opsi test clients joined to the opsi-server network.
+# Start: docker compose -f docker-compose-3clients.yml -p opsi-clients up -d
+x-client: &client
+  image: opsi-client-debian-xfce:4.3-experimental
+  domainname: domain.tld
+  # Needed for cifs / webdav mount
+  privileged: true
+  cap_add:
+    - SYS_ADMIN
+    - DAC_READ_SEARCH
+  entrypoint: ["/entrypoint.sh"]
+
+networks:
+  opsi-server_default:
+    external: true
+    name: opsi-server_default
+
+volumes:
+  home1:
+  home2:
+  home3:
+
+services:
+  client1:
+    <<: *client
+    hostname: client1
+    volumes: [home1:/home]
+    ports: ["2221:22", "3391:3389"]
+    networks:
+      opsi-server_default:
+        aliases: [client1.domain.tld]
+  client2:
+    <<: *client
+    hostname: client2
+    volumes: [home2:/home]
+    ports: ["2222:22", "3392:3389"]
+    networks:
+      opsi-server_default:
+        aliases: [client2.domain.tld]
+  client3:
+    <<: *client
+    hostname: client3
+    volumes: [home3:/home]
+    ports: ["2223:22", "3393:3389"]
+    networks:
+      opsi-server_default:
+        aliases: [client3.domain.tld]

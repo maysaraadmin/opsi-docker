@@ -37,6 +37,8 @@ RUN apt-get update \
 		xorgxrdp \
 		xrdp \
 		davfs2 \
+		rclone \
+		fuse3 \
 		dbus-x11 \
 		openssh-server \
 		supervisor \
