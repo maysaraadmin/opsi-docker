@@ -135,6 +135,16 @@ function setup_users {
 		echo "adminuser:${OPSI_ADMIN_PASSWORD}" | chpasswd
 	fi
 
+	# Optional separate account for client self-registration (clients then never see adminuser's password)
+	if [ -n "${OPSI_REGISTER_USER}" -a -n "${OPSI_REGISTER_PASSWORD}" ]; then
+		if ! getent passwd "${OPSI_REGISTER_USER}" >/dev/null 2>&1; then
+			echo "Create ${OPSI_REGISTER_USER}" 1>&2
+			useradd -M -g opsiadmin -s /usr/sbin/nologin "${OPSI_REGISTER_USER}"
+		fi
+		echo "Set ${OPSI_REGISTER_USER} password" 1>&2
+		echo "${OPSI_REGISTER_USER}:${OPSI_REGISTER_PASSWORD}" | chpasswd
+	fi
+
 	if [ -z "${OPSI_ROOT_PASSWORD}" ]; then
 		echo "Lock root" 1>&2
 		passwd --lock root
@@ -150,6 +160,8 @@ function configure_supervisord {
 
 	autostart_opsipxeconfd="false"
 	autostart_tftpd="false"
+	autostart_package_updater="false"
+	[ -n "${OPSI_PACKAGE_UPDATER_INTERVAL}" ] && autostart_package_updater="true"
 	if [[ "${OPSI_TFTPBOOT}" =~ ^(true|yes|y|1)$ ]]; then
 		autostart_opsipxeconfd="true"
 		autostart_tftpd="true"
@@ -190,6 +202,15 @@ stderr_logfile_maxbytes=0
 [program:tftpd]
 command=/usr/sbin/in.tftpd ${TFTPD_ARGS}
 autostart=${autostart_tftpd}
+stdout_logfile=/dev/stdout
+stdout_logfile_maxbytes=0
+stderr_logfile=/dev/stderr
+stderr_logfile_maxbytes=0
+
+; shortcut: fixed interval from container start (no cron in image), switch to cron if a fixed time of day is needed
+[program:package-updater]
+command=/bin/sh -c "while sleep ${OPSI_PACKAGE_UPDATER_INTERVAL:-86400}; do opsi-package-updater update; done"
+autostart=${autostart_package_updater}
 stdout_logfile=/dev/stdout
 stdout_logfile_maxbytes=0
 stderr_logfile=/dev/stderr

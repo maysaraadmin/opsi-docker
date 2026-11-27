@@ -4,6 +4,7 @@
 [ -d /var/log/opsi-client-agent ] || mkdir -p /var/log/opsi-client-agent
 [ -e ssh_host_ecdsa_key ] || dpkg-reconfigure openssh-server
 [ -e /etc/xrdp/rsakeys.ini ] || xrdp-keygen xrdp auto
+[ -n "${CLIENT_ADMIN_PASSWORD}" ] && echo "adminuser:${CLIENT_ADMIN_PASSWORD}" | chpasswd
 
 
 opsi_ip=$(getent hosts opsi-server | cut -d' ' -f1)
@@ -31,7 +32,7 @@ if [ ! -x /usr/bin/opsiclientd ]; then
 		service_url="https://opsi.$(hostname -d):4447"
 		echo "Waiting for opsi service at ${service_url}" 1>&2
 		for i in $(seq 1 60); do
-			curl -sk -o /dev/null "${service_url}/" && break
+			curl -sk -m 5 -o /dev/null "${service_url}/" && break
 			sleep 5
 		done
 		/opt/opsi-packages/opsi-linux-client-agent/oca-installation-helper \

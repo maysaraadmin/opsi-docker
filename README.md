@@ -36,9 +36,18 @@ The docker-compose.yml is a YAML file defining services, networks and volumes.
 At the start of the file there are some X Properties defined (x-restart-policy for example).
 These YAML anchors are used to share settings between services.
 
-For security reasons you should change all passwords in this file:
+For security reasons you should change all passwords:
 `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `GF_SECURITY_ADMIN_PASSWORD` and `OPSI_ADMIN_PASSWORD`.
+Copy `opsi-server/.env.example` to `opsi-server/.env` and set them there; Docker Compose reads `.env` automatically
+and the file is ignored by git. Without `.env`, the defaults in docker-compose.yml are used.
+Passwords for MySQL and Grafana are only applied on first start; to change them later, change them in the running services too.
 The root account has no password set. If needed, it is possible to set the root password via `OPSI_ROOT_PASSWORD`.
+
+Optional settings in `.env`:
+
+- `OPSI_REGISTER_USER` / `OPSI_REGISTER_PASSWORD`: a separate account for clients to register themselves,
+so clients never get the `adminuser` password (the account is in the opsiadmin group).
+- `OPSI_PACKAGE_UPDATER_INTERVAL`: run `opsi-package-updater update` every N seconds (e.g. `86400`).
 
 ## Helper script
 There are helper scripts called `opsi-server.sh` and `opsi-server.ps1` that can be used to simplify container handling.

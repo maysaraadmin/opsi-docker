@@ -7,14 +7,14 @@ x-common-variables: &common-variables
 x-common-mysql-variables: &common-mysql-variables
   MYSQL_DATABASE: opsi
   MYSQL_USER: opsi
-  MYSQL_PASSWORD: eeC9ku3iejeiriSh
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:-eeC9ku3iejeiriSh}
 
 x-common-redis-variables: &common-redis-variables
-  REDIS_PASSWORD: ideeT2aeliesh4oo
+  REDIS_PASSWORD: ${REDIS_PASSWORD:-ideeT2aeliesh4oo}
 
 x-common-grafana-variables: &common-grafana-variables
   GF_SECURITY_ADMIN_USER: admin
-  GF_SECURITY_ADMIN_PASSWORD: shai6eeQuuQuuo0a
+  GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-shai6eeQuuQuuo0a}
 
 volumes:
   mysql_data:
@@ -33,7 +33,7 @@ services:
     command: --max_connections=1000 --max_allowed_packet=256M --sort_buffer_size=4M
     environment:
        <<: [*common-variables, *common-mysql-variables]
-       MYSQL_ROOT_PASSWORD: oareaNg6Ooz4teik
+       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-oareaNg6Ooz4teik}
        MYSQL_INITDB_SKIP_TZINFO: 1
     volumes:
       - mysql_data:/var/lib/mysql
@@ -76,7 +76,12 @@ services:
       # MYSQL_PROPERTIES: "useSSL=true&connectionPoolMaxOverflow=20&unique_system_uuids=false"
       REDIS_HOST: redis
       GRAFANA_HOST: grafana
-      OPSI_ADMIN_PASSWORD: vhahd8usaz
+      OPSI_ADMIN_PASSWORD: ${OPSI_ADMIN_PASSWORD:-vhahd8usaz}
+      # Optional: separate account for client self-registration
+      OPSI_REGISTER_USER: ${OPSI_REGISTER_USER:-}
+      OPSI_REGISTER_PASSWORD: ${OPSI_REGISTER_PASSWORD:-}
+      # Optional: run opsi-package-updater every N seconds (e.g. 86400)
+      OPSI_PACKAGE_UPDATER_INTERVAL: ${OPSI_PACKAGE_UPDATER_INTERVAL:-}
       OPSI_ROOT_PASSWORD:
       # configserver / depotserver
       OPSI_HOST_ROLE: configserver
