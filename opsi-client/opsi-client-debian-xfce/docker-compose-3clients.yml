@@ -1,8 +1,12 @@
 # Three opsi test clients joined to the opsi-server network.
-# Start: docker compose -f docker-compose-3clients.yml -p opsi-clients up -d
+# The opsi client agent installs and registers itself on first start, using the server's admin credentials.
+# Start: docker compose --env-file ../../opsi-server/opsi-server.env -f docker-compose-3clients.yml -p opsi-clients up -d
 x-client: &client
   image: opsi-client-debian-xfce:4.3-experimental
   domainname: domain.tld
+  environment:
+    OPSI_SERVICE_USERNAME: adminuser
+    OPSI_SERVICE_PASSWORD: ${OPSI_ADMIN_PASSWORD}
   # Needed for cifs / webdav mount
   privileged: true
   cap_add:

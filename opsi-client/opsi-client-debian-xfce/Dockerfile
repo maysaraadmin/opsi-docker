@@ -39,6 +39,7 @@ RUN apt-get update \
 		davfs2 \
 		rclone \
 		fuse3 \
+		zstd \
 		dbus-x11 \
 		openssh-server \
 		supervisor \
@@ -71,6 +72,21 @@ RUN	sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
 	&& sed -i "s#xrdp/xorg#xorg#g" /etc/xrdp/sesman.ini \
 	&& rm -f /etc/ssh/ssh_host_* \
 	&& rm -rf /etc/xrdp/rsakeys.ini
+
+# opsi client agent + opsi-script packages, installed from here by entrypoint.sh on first start
+ARG OPSI_PACKAGE_URL="https://opsipackages.43.opsi.org/stable/linux/localboot"
+ARG OPSI_CLIENT_AGENT_VERSION="4.3.28.5-1"
+ARG OPSI_SCRIPT_VERSION="4.12.22.0-1"
+RUN set -e; cd /tmp; \
+	for pkg in "opsi-linux-client-agent_${OPSI_CLIENT_AGENT_VERSION}" "opsi-script_${OPSI_SCRIPT_VERSION}"; do \
+		wget -q "${OPSI_PACKAGE_URL}/${pkg}.opsi" "${OPSI_PACKAGE_URL}/${pkg}.opsi.md5"; \
+		echo "$(cat ${pkg}.opsi.md5)  ${pkg}.opsi" | md5sum -c -; \
+		mkdir -p "/opt/opsi-packages/${pkg%%_*}"; \
+		tar -xf "${pkg}.opsi" --wildcards 'CLIENT_DATA.tar.*'; \
+		tar -xf CLIENT_DATA.tar.* -C "/opt/opsi-packages/${pkg%%_*}"; \
+		rm -f "${pkg}.opsi" "${pkg}.opsi.md5" CLIENT_DATA.tar.*; \
+	done; \
+	chmod -R ugo+x /opt/opsi-packages/opsi-linux-client-agent
 
 COPY files/ /
 

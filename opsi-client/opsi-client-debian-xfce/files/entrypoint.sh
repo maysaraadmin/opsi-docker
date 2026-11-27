@@ -23,6 +23,29 @@ if [ -n $opsi_ip ]; then
 	fi
 fi
 
+# Install + register the opsi client agent from the packages baked into the image (first start only)
+if [ ! -x /usr/bin/opsiclientd ]; then
+	if [ -z "${OPSI_SERVICE_PASSWORD}" ]; then
+		echo "OPSI_SERVICE_PASSWORD not set, skipping opsi client agent installation" 1>&2
+	else
+		service_url="https://opsi.$(hostname -d):4447"
+		echo "Waiting for opsi service at ${service_url}" 1>&2
+		for i in $(seq 1 60); do
+			curl -sk -o /dev/null "${service_url}/" && break
+			sleep 5
+		done
+		/opt/opsi-packages/opsi-linux-client-agent/oca-installation-helper \
+			--service-address "${service_url}" \
+			--service-username "${OPSI_SERVICE_USERNAME:-adminuser}" \
+			--service-password "${OPSI_SERVICE_PASSWORD}" \
+			--client-id "$(hostname).$(hostname -d)" \
+			--oca-package-source /opt/opsi-packages/opsi-linux-client-agent \
+			--opsi-script-package-source /opt/opsi-packages/opsi-script \
+			--finalize noreboot --non-interactive --no-gui \
+			|| echo "opsi client agent installation failed, see /var/log/oca-installation-helper.log" 1>&2
+	fi
+fi
+
 cat > /etc/supervisor/supervisord.conf <<EOF
 [supervisord]
 nodaemon=true
